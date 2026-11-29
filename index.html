@@ -1,0 +1,2513 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduClass — Computer Control</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+:root{--bg:#f3f5ff;--blue:#7189ee;--purple:#a18bea;--text:#252b45;--muted:#858ba5;--glass:rgba(255,255,255,.72)}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,sans-serif;background:radial-gradient(circle at 10% 10%,#e1e8ff,transparent 35%),radial-gradient(circle at 90% 80%,#eee2ff,transparent 35%),var(--bg);color:var(--text);min-height:100vh}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0}
+.screen{display:none;min-height:100vh;padding:35px}
+.screen.active{display:block;animation:appear .45s ease}
+@keyframes appear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.glass{background:var(--glass);backdrop-filter:blur(22px);border:1px solid #ffffff;border-radius:25px;box-shadow:0 15px 45px #6575a512}
+.intro{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;text-align:center;background:linear-gradient(135deg,#dce6ff,#eee4ff,#e0f5ff);animation:introout 1s ease 3s forwards}
+.intro h1{font-size:clamp(48px,10vw,100px);font-weight:900;letter-spacing:-5px;margin:0;background:linear-gradient(90deg,#607ce7,#aa80e9);color:transparent;background-clip:text;animation:zoom 1.2s ease}
+.intro p{color:#7782a8;letter-spacing:5px;font-size:12px}
+@keyframes zoom{from{opacity:0;transform:scale(.65);filter:blur(12px)}to{opacity:1;transform:scale(1);filter:blur(0)}}
+@keyframes introout{to{opacity:0;visibility:hidden;pointer-events:none}}
+.top{display:flex;justify-content:space-between;align-items:center;margin:0 auto 35px;max-width:1200px}
+.logo{font-weight:900;font-size:25px;letter-spacing:-1px}
+.logo span{color:var(--blue)}
+.pill{padding:10px 16px;border-radius:30px;background:#fff;color:#6978b6;font-size:12px;font-weight:700}
+.container{max-width:1200px;margin:auto}
+.heading{margin:35px 0 25px}
+.heading h1{font-size:clamp(28px,5vw,42px);letter-spacing:-1.5px;margin:0 0 9px}
+.heading p{color:var(--muted);margin:0;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:17px}
+.class-card,.pc-card{padding:25px;text-align:left;transition:.25s;cursor:pointer}
+.class-card:hover,.pc-card:hover{transform:translateY(-5px);box-shadow:0 20px 40px #6877bd20}
+.class-card h2{font-size:28px;margin:0 0 8px}
+.class-card p{color:var(--muted);font-size:13px;margin:0}
+.icon{width:43px;height:43px;border-radius:15px;background:#e8edff;display:grid;place-items:center;font-size:20px;margin-bottom:20px}
+.btn{padding:14px 20px;border-radius:14px;background:linear-gradient(110deg,#7189ee,#a18bea);color:white;font-weight:700;box-shadow:0 8px 20px #7189ee30}
+.btn.secondary{background:#fff;color:#6877b8;box-shadow:none;border:1px solid #e9ebf7}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.panel{padding:28px}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.field{display:flex;flex-direction:column;gap:9px}
+.field.full{grid-column:1/-1}
+.field label{font-size:12px;font-weight:800;color:#777f9e}
+.field input,.field select,.field textarea{width:100%;border:1px solid #e7eaf5;background:#fff;border-radius:13px;padding:15px;outline:none;color:var(--text)}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:#8b9aef;box-shadow:0 0 0 3px #8b9aef20}
+.field textarea{min-height:100px;resize:vertical}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.pc-card{position:relative;min-height:145px}
+.pc-card h2{font-size:29px;margin:0 0 8px}
+.pc-card p{font-size:12px;color:var(--muted)}
+.pc-card.off{opacity:.45;cursor:not-allowed;background:#f4f4f7}
+.status{display:inline-block;font-size:10px;font-weight:800;border-radius:30px;padding:7px 10px;background:#e5f7ed;color:#369b68}
+.off .status{background:#ffe9e9;color:#d66b6b}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:25px}
+.stat{padding:20px}
+.stat small{color:var(--muted);font-weight:600}
+.stat strong{display:block;font-size:29px;margin-top:10px}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{text-align:left;padding:15px;border-bottom:1px solid #edf0f7;font-size:13px}
+th{color:#8990a8;font-size:11px;text-transform:uppercase}
+.table-wrap{overflow:auto}
+.empty{text-align:center;padding:45px;color:var(--muted)}
+.back{background:white;color:#6878b7;padding:12px 16px;border-radius:12px;font-weight:700}
+.note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:15px}
+@media(max-width:650px){.screen{padding:18px}.form{grid-template-columns:1fr}.field.full{grid-column:auto}.top{margin-bottom:20px}.panel{padding:18px}.heading{margin-top:25px}}
+</style>
+</head>
+<body>
+
+<div class="intro" id="intro">
+ <div><h1>EduClass.</h1><p>SMART COMPUTER MANAGEMENT</p></div>
+</div>
+
+<section class="screen active" id="classes">
+ <div class="container">
+  <div class="top"><div class="logo">Edu<span>Class.</span></div><div class="pill">INFORMATIKA XONASI</div></div>
+  <div class="heading"><h1>Sinflar</h1><p>Davom etish uchun o‘z sinfingizni tanlang.</p></div>
+  <div class="grid" id="classGrid"></div>
+ </div>
+</section>
+
+<section class="screen" id="entry">
+ <div class="container">
+  <div class="top"><div class="logo">Edu<span>Class.</span></div><button class="back" onclick="show('classes')">← Sinflar</button></div>
+  <div class="heading"><h1>Ma’lumot kiritish</h1><p id="selectedClass">Tanlangan sinf</p></div>
+  <div class="glass panel">
+   <form id="recordForm">
+    <div class="form">
+     <div class="field full"><label>O‘QUVCHINING F.I.SH.</label><input id="student" placeholder="Ism Familiya Sharif" required maxlength="100"></div>
+     <div class="field"><label>KOMPYUTER RAQAMI</label><select id="computer" required></select></div>
+     <div class="field"><label>SANA</label><input id="date" type="date" required></div>
+     <div class="field"><label>DARS SOATI</label><select id="lesson"><option value="">Darsni tanlang</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+     <div class="field full"><label>KOMPYUTER HOLATI HAQIDA IZOHLAR</label><textarea id="condition" placeholder="Masalan: monitor yaxshi ishladi, klaviaturada muammo bor..."></textarea></div>
+    </div>
+    <div class="actions"><button class="btn" type="submit">Saqlash va tarixni ko‘rish →</button><button class="btn secondary" type="button" onclick="show('classes')">Bekor qilish</button></div>
+   </form>
+   <p class="note">Ma’lumotlarni aniq kiriting. Kompyuter holati haqida izoh qoldirish ixtiyoriy.</p>
+  </div>
+ </div>
+</section>
+
+<section class="screen" id="history">
+ <div class="container">
+  <div class="top"><div class="logo">Edu<span>Class.</span></div><button class="back" onclick="show('classes')">← Bosh sahifa</button></div>
+  <div class="heading"><h1 id="historyTitle">Kompyuter tarixi</h1><p>Ushbu kompyuterdan foydalangan o‘quvchilar tarixi.</p></div>
+  <div class="stats">
+   <div class="glass stat"><small>JAMI FOYDALANISH</small><strong id="total">0</strong></div>
+   <div class="glass stat"><small>OXIRGI FOYDALANUVCHI</small><strong id="last" style="font-size:17px">—</strong></div>
+   <div class="glass stat"><small>KOMPYUTER</small><strong id="pcNumber">—</strong></div>
+  </div>
+  <div class="glass panel">
+   <div class="table-wrap"><table><thead><tr><th>O‘quvchi</th><th>Sinf</th><th>Sana</th><th>Dars</th><th>Izoh</th></tr></thead><tbody id="historyRows"></tbody></table></div>
+   <div class="empty" id="emptyHistory">Hozircha tarix mavjud emas.</div>
+  </div>
+  <div class="actions"><button class="btn" onclick="show('classes')">Yangi yozuv kiritish</button></div>
+ </div>
+</section>
+
+<section class="screen" id="computers">
+ <div class="container">
+  <div class="top"><div class="logo">Edu<span>Class.</span></div><button class="back" onclick="show('classes')">← Orqaga</button></div>
+  <div class="heading"><h1>Kompyuterlar</h1><p>Tarixini ko‘rish uchun kompyuterni tanlang.</p></div>
+  <div class="grid" id="pcGrid"></div>
+ </div>
+</section>
+
+<script>
+const classes=[
+'5-A','5-B','5-G','5-V',
+'6-A','6-B','6-G','6-V',
+'7-A','7-B','7-V',
+'8-A','8-B','8-V',
+'9-A','9-B','9-G','9-V',
+'10-A','10-B','10-V',
+'11-A','11-B','11-V'
+];
+
+let selectedClass='';
+let selectedPC=1;
+let records=JSON.parse(localStorage.getItem('educlass_records')||'[]');
+
+function show(id){
+ document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ window.scrollTo(0,0);
+}
+
+function save(){
+ localStorage.setItem('educlass_records',JSON.stringify(records));
+}
+
+function renderClasses(){
+ const grid=document.getElementById('classGrid');
+ grid.innerHTML='';
+ classes.forEach(c=>{
+  const card=document.createElement('button');
+  card.className='glass class-card';
+  card.innerHTML=`<div class="icon">🎓</div><h2>${c}</h2><p>Sinfni tanlash →</p>`;
+  card.onclick=()=>chooseClass(c);
+  grid.appendChild(card);
+ });
+}
+
+function chooseClass(c){
+ selectedClass=c;
+ document.getElementById('selectedClass').textContent='Tanlangan sinf: '+c;
+ document.getElementById('student').value=localStorage.getItem('educlass_student')||'';
+ show('entry');
+}
+
+function fillPCs(){
+ const select=document.getElementById('computer');
+ select.innerHTML='<option value="">Kompyuterni tanlang</option>';
+ for(let i=1;i<=18;i++){
+  if(i===5)continue;
+  select.innerHTML+=`<option value="${i}">Kompyuter №${i}</option>`;
+ }
+}
+
+function renderPCs(){
+ const grid=document.getElementById('pcGrid');
+ grid.innerHTML='';
+ for(let i=1;i<=18;i++){
+  const card=document.createElement('button');
+  card.className='glass pc-card '+(i===5?'off':'');
+  card.innerHTML=`<div class="icon">🖥️</div><h2>PC-${String(i).padStart(2,'0')}</h2><p>${i===5?'Ishlamaydi':'Kompyuter tarixi'}</p><span class="status">${i===5?'NOSOZ':'ISHLAYDI'}</span>`;
+  if(i!==5)card.onclick=()=>openHistory(i);
+  grid.appendChild(card);
+ }
+}
+
+function openHistory(pc){
+ selectedPC=pc;
+ const list=records.filter(r=>Number(r.pc)===pc).sort((a,b)=>b.created-b.created);
+ document.getElementById('historyTitle').textContent='Kompyuter №'+pc+' tarixi';
+ document.getElementById('pcNumber').textContent=pc;
+ document.getElementById('total').textContent=list.length;
+ document.getElementById('last').textContent=list[0]?.name||'—';
+ const tbody=document.getElementById('historyRows');
+ tbody.innerHTML='';
+ list.forEach(r=>{
+  const tr=document.createElement('tr');
+  [r.name,r.class,r.date,r.lesson+'-dars',r.note||'Izoh yo‘q'].forEach(v=>{
+   const td=document.createElement('td');
+   td.textContent=v;
+   tr.appendChild(td);
+  });
+  tbody.appendChild(tr);
+ });
+ document.getElementById('emptyHistory').style.display=list.length?'none':'block';
+ show('history');
+}
+
+document.getElementById('recordForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const name=document.getElementById('student').value.trim();
+ const pc=Number(document.getElementById('computer').value);
+ const date=document.getElementById('date').value;
+ const lesson=document.getElementById('lesson').value;
+ const note=document.getElementById('condition').value.trim();
+
+ if(!name||!pc||!date||!lesson){
+  alert('Barcha majburiy maydonlarni to‘ldiring!');
+  return;
+ }
+ if(pc===5){alert('5-kompyuter ishlamaydi!');return;}
+
+ localStorage.setItem('educlass_student',name);
+ records.push({
+  name,
+  pc,
+  date,
+  lesson,
+  note,
+  class:selectedClass,
+  created:Date.now()
+ });
+ save();
+ e.target.reset();
+ document.getElementById('student').value=name;
+ openHistory(pc);
+});
+
+document.getElementById('date').value=new Date().toISOString().slice(0,10);
+document.getElementById('date').max=new Date().toISOString().slice(0,10);
+fillPCs();
+renderClasses();
+renderPCs();
+
+setTimeout(()=>{
+ document.getElementById('intro').style.display='none';
+},4000);
+</script>
+
+<!-- EDUCLASS 2.0 — ADMIN PANEL + ACTIVITY FEED -->
+<style>
+/* New navigation */
+.extra-nav{display:flex;gap:9px;flex-wrap:wrap}
+.extra-nav button{padding:11px 15px;border-radius:12px;background:white;color:#6878b7;font-size:12px;font-weight:800;border:1px solid #e9ebf7}
+.extra-nav button:hover{background:#e9edff}
+.feature-screen{display:none;min-height:100vh;padding:35px}
+.feature-screen.active{display:block;animation:appear .4s ease}
+.feature-title{font-size:36px;font-weight:900;letter-spacing:-1.5px;margin:25px 0 8px}
+.feature-sub{color:#858ba5;margin-bottom:25px}
+.feature-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:15px;margin:25px 0}
+.feature-stat{padding:22px}
+.feature-stat small{color:#858ba5;font-weight:700;font-size:11px}
+.feature-stat strong{display:block;font-size:30px;margin-top:10px}
+.activity-list{display:flex;flex-direction:column;gap:12px}
+.activity-item{display:flex;align-items:center;gap:15px;padding:17px;background:white;border:1px solid #edf0f7;border-radius:17px}
+.activity-icon{width:43px;height:43px;flex-shrink:0;display:grid;place-items:center;background:#edf0ff;border-radius:14px;font-size:20px}
+.activity-info{flex:1;min-width:0}
+.activity-info strong{display:block;font-size:13px;margin-bottom:5px}
+.activity-info span{font-size:11px;color:#858ba5}
+.activity-time{font-size:10px;color:#969bb0}
+.admin-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.admin-toolbar button{padding:12px 16px;border-radius:12px;font-weight:700;font-size:12px}
+.admin-blue{background:#7189ee;color:white}
+.admin-white{background:white;color:#6978b6;border:1px solid #e9ebf7}
+.admin-danger{background:#fff0f0;color:#d45e69}
+.admin-delete{border:0;background:#fff0f0;color:#d45e69;padding:8px 10px;border-radius:9px;font-size:11px}
+.feature-empty{text-align:center;padding:40px;color:#858ba5}
+@media(max-width:650px){
+ .feature-screen{padding:18px}
+ .feature-title{font-size:29px}
+ .activity-item{align-items:flex-start}
+ .activity-time{display:none}
+}
+</style>
+
+<div id="eduActivity" class="feature-screen">
+ <div class="container">
+  <div class="top">
+   <div class="logo">Edu<span>Class.</span></div>
+   <button class="back" onclick="show('classes')">← Bosh sahifa</button>
+  </div>
+  <div class="feature-title">Faoliyat lentasi</div>
+  <div class="feature-sub">Informatika xonasidagi barcha foydalanishlar tarixi.</div>
+
+  <div class="feature-stats">
+   <div class="glass feature-stat">
+    <small>JAMI FOYDALANISHLAR</small>
+    <strong id="activityTotal">0</strong>
+   </div>
+   <div class="glass feature-stat">
+    <small>FOYDALANILGAN KOMPYUTERLAR</small>
+    <strong id="activityPCs">0</strong>
+   </div>
+   <div class="glass feature-stat">
+    <small>FAOL SINFLAR</small>
+    <strong id="activityClasses">0</strong>
+   </div>
+  </div>
+
+  <div class="glass panel">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px">
+    <strong>Oxirgi faoliyatlar</strong>
+    <select id="activityFilter" onchange="renderEduActivity()" style="padding:10px;border:1px solid #e7eaf5;border-radius:10px;background:white">
+     <option value="all">Barcha yozuvlar</option>
+     <option value="today">Bugungi yozuvlar</option>
+    </select>
+   </div>
+   <div class="activity-list" id="activityList"></div>
+   <div class="feature-empty" id="activityEmpty" style="display:none">Hozircha faoliyat mavjud emas.</div>
+  </div>
+ </div>
+</div>
+
+<div id="eduAdmin" class="feature-screen">
+ <div class="container">
+  <div class="top">
+   <div class="logo">Edu<span>Class.</span></div>
+   <button class="back" onclick="show('classes')">← Bosh sahifa</button>
+  </div>
+
+  <div class="feature-title">Admin Panel</div>
+  <div class="feature-sub">EduClass tizimini boshqarish markazi.</div>
+
+  <div class="feature-stats">
+   <div class="glass feature-stat">
+    <small>JAMI YOZUVLAR</small>
+    <strong id="adminTotal">0</strong>
+   </div>
+   <div class="glass feature-stat">
+    <small>ISHLAYDIGAN KOMPYUTERLAR</small>
+    <strong>17 / 18</strong>
+   </div>
+   <div class="glass feature-stat">
+    <small>NOSOZ KOMPYUTERLAR</small>
+    <strong>1</strong>
+   </div>
+   <div class="glass feature-stat">
+    <small>O‘QUVCHILAR</small>
+    <strong id="adminStudents">0</strong>
+   </div>
+  </div>
+
+  <div class="glass panel">
+   <h3 style="margin-top:0">Boshqaruv vositalari</h3>
+   <div class="admin-toolbar">
+    <button class="admin-blue" onclick="exportEduCSV()">↓ CSV hisobot yuklab olish</button>
+    <button class="admin-white" onclick="renderEduAdmin()">↻ Yangilash</button>
+    <button class="admin-danger" onclick="clearEduRecords()">Barcha yozuvlarni o‘chirish</button>
+   </div>
+   <p class="note">Bu panel hozircha demo rejimida ishlaydi. Admin PIN-kodi haqiqiy himoya hisoblanmaydi. Internet orqali umumiy foydalanish uchun server va haqiqiy administrator autentifikatsiyasi kerak.</p>
+  </div>
+
+  <div class="glass panel" style="margin-top:20px">
+   <h3 style="margin-top:0">Barcha yozuvlar</h3>
+   <div class="table-wrap">
+    <table>
+     <thead>
+      <tr>
+       <th>O‘quvchi</th>
+       <th>Sinf</th>
+       <th>Kompyuter</th>
+       <th>Sana</th>
+       <th>Dars</th>
+       <th>Amal</th>
+      </tr>
+     </thead>
+     <tbody id="adminRows"></tbody>
+    </table>
+   </div>
+   <div class="feature-empty" id="adminEmpty" style="display:none">Hozircha yozuvlar mavjud emas.</div>
+  </div>
+ </div>
+</div>
+
+<script>
+/* EDUCLASS 2.0 FEATURES */
+(function(){
+
+ const classTop=document.querySelector('#classes .top');
+
+ if(classTop){
+  const nav=document.createElement('div');
+  nav.className='extra-nav';
+  nav.innerHTML=`
+   <button onclick="openEduActivity()">◷ Faoliyat</button>
+  
+  `;
+  classTop.appendChild(nav);
+ }
+
+ window.openEduActivity=function(){
+  renderEduActivity();
+  show('eduActivity');
+ };
+
+ window.openEduAdmin=function(){
+  const pin=prompt('Admin PIN kodini kiriting:');
+  if(pin===null)return;
+  if(pin!=='2468'){
+   alert('PIN kod noto‘g‘ri!');
+   return;
+  }
+  renderEduAdmin();
+  show('eduAdmin');
+ };
+
+ window.renderEduActivity=function(){
+  const data=records.map((r,index)=>({...r,_index:index}))
+   .sort((a,b)=>(b.created||0)-(a.created||0));
+
+  const filter=document.getElementById('activityFilter')?.value||'all';
+  const today=new Date().toISOString().slice(0,10);
+  const filtered=filter==='today'
+   ?data.filter(r=>r.date===today)
+   :data;
+
+  document.getElementById('activityTotal').textContent=records.length;
+  document.getElementById('activityPCs').textContent=
+   new Set(records.map(r=>r.pc)).size;
+  document.getElementById('activityClasses').textContent=
+   new Set(records.map(r=>r.class)).size;
+
+  const list=document.getElementById('activityList');
+  list.innerHTML='';
+
+  document.getElementById('activityEmpty').style.display=
+   filtered.length?'none':'block';
+
+  filtered.forEach(r=>{
+   const item=document.createElement('div');
+   item.className='activity-item';
+
+   const icon=document.createElement('div');
+   icon.className='activity-icon';
+   icon.textContent='🖥️';
+
+   const info=document.createElement('div');
+   info.className='activity-info';
+
+   const title=document.createElement('strong');
+   title.textContent=r.name+' — PC-'+String(r.pc).padStart(2,'0');
+
+   const details=document.createElement('span');
+   details.textContent=(r.class||'Sinf ko‘rsatilmagan')+
+    ' · '+r.date+' · '+r.lesson+'-dars';
+
+   const note=document.createElement('span');
+   note.style.display='block';
+   note.style.marginTop='5px';
+   note.textContent=r.note?'Izoh: '+r.note:'Izoh qoldirilmagan';
+
+   const time=document.createElement('div');
+   time.className='activity-time';
+   time.textContent=r.created
+    ?new Date(r.created).toLocaleString('uz-UZ')
+    :'';
+
+   info.append(title,details,note);
+   item.append(icon,info,time);
+   list.appendChild(item);
+  });
+ };
+
+ window.renderEduAdmin=function(){
+  document.getElementById('adminTotal').textContent=records.length;
+  document.getElementById('adminStudents').textContent=
+   new Set(records.map(r=>r.name.trim().toLowerCase())).size;
+
+  const tbody=document.getElementById('adminRows');
+  tbody.innerHTML='';
+
+  const data=records.map((r,index)=>({...r,_index:index}))
+   .sort((a,b)=>(b.created||0)-(a.created||0));
+
+  document.getElementById('adminEmpty').style.display=
+   data.length?'none':'block';
+
+  data.forEach(r=>{
+   const tr=document.createElement('tr');
+   const values=[
+    r.name,
+    r.class,
+    'PC-'+r.pc,
+    r.date,
+    r.lesson+'-dars'
+   ];
+
+   values.forEach(value=>{
+    const td=document.createElement('td');
+    td.textContent=value??'';
+    tr.appendChild(td);
+   });
+
+   const action=document.createElement('td');
+   const del=document.createElement('button');
+   del.className='admin-delete';
+   del.textContent='O‘chirish';
+   del.onclick=()=>deleteEduRecord(r._index);
+   action.appendChild(del);
+   tr.appendChild(action);
+   tbody.appendChild(tr);
+  });
+ };
+
+ window.deleteEduRecord=function(index){
+  if(!confirm('Ushbu yozuvni o‘chirishni xohlaysizmi?'))return;
+  records.splice(index,1);
+  save();
+  renderEduAdmin();
+ };
+
+ window.clearEduRecords=function(){
+  if(!confirm('Barcha demo yozuvlar o‘chirilsinmi? Bu amalni qaytarib bo‘lmaydi.'))return;
+  records=[];
+  save();
+  renderEduAdmin();
+  alert('Barcha demo yozuvlar o‘chirildi.');
+ };
+
+ window.exportEduCSV=function(){
+  if(!records.length){
+   alert('Yuklab olish uchun yozuv mavjud emas.');
+   return;
+  }
+
+  const header=['O‘quvchi','Sinf','Kompyuter','Sana','Dars','Izoh'];
+  const rows=records.map(r=>[
+   r.name,r.class,r.pc,r.date,r.lesson,r.note||''
+  ]);
+
+  const csv=[header,...rows].map(row=>
+   row.map(value=>'"'+String(value??'').replace(/"/g,'""')+'"').join(',')
+  ).join('\r\n');
+
+  const blob=new Blob(['\uFEFF'+csv],{
+   type:'text/csv;charset=utf-8;'
+  });
+
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='EduClass-hisobot.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+ };
+
+})();
+</script>
+<!-- END EDUCLASS 2.0 -->
+
+<!-- ==========================================
+     EDUCLASS 2.0 — ACCOUNT SYSTEM
+     Registration / Login / Student Profile
+     ========================================== -->
+
+<style>
+/* AUTHENTICATION */
+.edu-auth{
+ position:fixed;inset:0;z-index:9;
+ display:flex;align-items:center;justify-content:center;
+ padding:20px;
+ background:linear-gradient(135deg,#e7edff,#f2eaff,#e4f6ff);
+}
+.edu-auth-card{
+ width:100%;max-width:440px;
+ padding:35px;
+ background:rgba(255,255,255,.82);
+ border:1px solid white;
+ border-radius:28px;
+ box-shadow:0 25px 80px #6474a51c;
+ backdrop-filter:blur(25px);
+ animation:appear .5s ease;
+}
+.edu-auth-logo{
+ font-size:32px;font-weight:900;
+ letter-spacing:-2px;
+ text-align:center;margin-bottom:8px;
+}
+.edu-auth-logo span{color:#7189ee}
+.edu-auth-sub{
+ text-align:center;color:#9298ae;
+ font-size:12px;margin-bottom:27px;
+}
+.edu-auth-field{margin-bottom:15px}
+.edu-auth-field label{
+ display:block;font-size:11px;
+ font-weight:800;color:#7d84a0;
+ margin-bottom:8px;
+}
+.edu-auth-field input,
+.edu-auth-field select{
+ width:100%;padding:15px;
+ border:1px solid #e7eaf5;
+ border-radius:13px;background:white;
+ outline:none;color:#252b45;
+}
+.edu-auth-field input:focus,
+.edu-auth-field select:focus{
+ border-color:#8194ee;
+ box-shadow:0 0 0 3px #8194ee20;
+}
+.edu-auth-submit{
+ width:100%;padding:15px;
+ border:0;border-radius:14px;
+ color:white;font-weight:800;
+ background:linear-gradient(110deg,#7189ee,#a18bea);
+ cursor:pointer;margin-top:7px;
+ box-shadow:0 8px 22px #7189ee30;
+}
+.edu-auth-switch{
+ text-align:center;font-size:12px;
+ color:#858ba5;margin-top:22px;
+}
+.edu-auth-switch button{
+ border:0;background:none;
+ color:#7189ee;font-weight:800;
+ cursor:pointer;
+}
+.edu-auth-error{
+ display:none;padding:12px;
+ border-radius:12px;background:#fff0f0;
+ color:#d45e69;font-size:12px;
+ margin-bottom:14px;
+}
+.edu-auth-note{
+ font-size:10px;color:#9a9fb2;
+ text-align:center;line-height:1.6;
+ margin-top:17px;
+}
+
+/* LEFT SIDEBAR */
+.edu-sidebar{
+ position:fixed;z-index:8;
+ left:17px;top:50%;
+ transform:translateY(-50%);
+ width:205px;padding:17px;
+ border:1px solid white;
+ border-radius:23px;
+ background:rgba(255,255,255,.78);
+ backdrop-filter:blur(22px);
+ box-shadow:0 15px 45px #6575a512;
+ display:none;
+}
+.edu-sidebar-logo{
+ font-size:20px;font-weight:900;
+ padding:8px 10px 18px;
+ letter-spacing:-1px;
+}
+.edu-sidebar-logo span{color:#7189ee}
+.edu-side-label{
+ color:#a0a5b9;font-size:9px;
+ font-weight:900;letter-spacing:1.5px;
+ padding:10px;
+}
+.edu-side-button{
+ width:100%;display:flex;
+ align-items:center;gap:11px;
+ padding:12px 11px;
+ border:0;border-radius:12px;
+ background:transparent;
+ color:#747c98;text-align:left;
+ font-size:11px;font-weight:700;
+ cursor:pointer;margin-bottom:4px;
+ transition:.2s;
+}
+.edu-side-button:hover,
+.edu-side-button.selected{
+ background:#e9edff;color:#657ce0;
+}
+.edu-side-icon{
+ width:27px;height:27px;
+ border-radius:9px;
+ background:#f0f2ff;
+ display:grid;place-items:center;
+ font-size:13px;
+}
+.edu-side-profile{
+ border-top:1px solid #edf0f7;
+ margin-top:12px;padding:14px 5px 3px;
+ display:flex;gap:10px;align-items:center;
+}
+.edu-avatar{
+ width:35px;height:35px;
+ border-radius:12px;
+ background:linear-gradient(135deg,#7189ee,#b49ae9);
+ display:grid;place-items:center;
+ color:white;font-weight:900;
+}
+.edu-side-profile strong{
+ font-size:10px;display:block;
+ max-width:125px;overflow:hidden;
+ text-overflow:ellipsis;white-space:nowrap;
+}
+.edu-side-profile small{
+ font-size:9px;color:#9298ae;
+}
+
+/* CONTENT SPACE */
+body.edu-logged .screen .container,
+body.edu-logged .feature-screen .container{
+ margin-left:225px;
+ margin-right:25px;
+}
+.edu-profile-screen{
+ display:none;min-height:100vh;padding:35px;
+}
+.edu-profile-screen.active{
+ display:block;animation:appear .4s ease;
+}
+.edu-profile-card{padding:30px}
+.edu-profile-avatar{
+ width:75px;height:75px;
+ display:grid;place-items:center;
+ border-radius:25px;
+ color:white;font-size:27px;font-weight:900;
+ background:linear-gradient(135deg,#7189ee,#a18bea);
+ margin-bottom:20px;
+}
+.edu-profile-info{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:13px;margin-top:25px;
+}
+.edu-profile-info div{
+ padding:17px;border-radius:14px;
+ background:#f5f6fc;
+}
+.edu-profile-info small{
+ display:block;color:#9096ad;
+ font-size:10px;margin-bottom:8px;
+}
+.edu-profile-info strong{
+ font-size:13px;overflow-wrap:anywhere;
+}
+.edu-logout{
+ padding:12px 17px;border:0;
+ border-radius:12px;background:#fff0f0;
+ color:#d45e69;font-weight:800;
+ cursor:pointer;
+}
+.edu-history-banner{
+ padding:17px;border-radius:15px;
+ background:#edf0ff;color:#6679c2;
+ font-size:12px;line-height:1.7;
+ margin-bottom:18px;
+}
+@media(max-width:750px){
+ .edu-sidebar{
+  top:auto;bottom:10px;left:10px;right:10px;
+  transform:none;width:auto;
+  padding:8px;border-radius:19px;
+ }
+ .edu-sidebar-logo,.edu-side-label,
+ .edu-side-profile{display:none}
+ .edu-sidebar-menu{
+  display:flex;justify-content:space-around;gap:3px;
+ }
+ .edu-side-button{
+  flex:1;display:flex;flex-direction:column;
+  justify-content:center;align-items:center;
+  gap:4px;padding:8px 2px;
+  font-size:8px;margin:0;
+ }
+ .edu-side-icon{background:transparent}
+ body.edu-logged .screen .container,
+ body.edu-logged .feature-screen .container{
+  margin-left:auto;margin-right:auto;
+  margin-bottom:95px;
+ }
+ .edu-profile-screen{padding:18px 18px 110px}
+ .edu-auth-card{padding:25px}
+ .edu-profile-info{grid-template-columns:1fr}
+}
+</style>
+
+<!-- LOGIN / REGISTER WINDOW -->
+<div class="edu-auth" id="eduAuth">
+ <div class="edu-auth-card">
+  <div class="edu-auth-logo">Edu<span>Class.</span></div>
+  <div class="edu-auth-sub" id="eduAuthSubtitle">
+   Informatika xonasining raqamli tizimi
+  </div>
+
+  <div class="edu-auth-error" id="eduAuthError"></div>
+
+  <div id="eduLoginForm">
+   <div class="edu-auth-field">
+    <label>LOGIN</label>
+    <input id="eduLoginName" placeholder="Loginingizni kiriting" autocomplete="username">
+   </div>
+   <div class="edu-auth-field">
+    <label>PAROL</label>
+    <input id="eduLoginPassword" type="password" placeholder="Parolingizni kiriting" autocomplete="current-password">
+   </div>
+   <button class="edu-auth-submit" onclick="eduLogin()">Tizimga kirish →</button>
+   <div class="edu-auth-switch">
+    Akkauntingiz yo‘qmi?
+    <button onclick="eduSwitchAuth('register')">Ro‘yxatdan o‘tish</button>
+   </div>
+  </div>
+
+  <div id="eduRegisterForm" style="display:none">
+   <div class="edu-auth-field">
+    <label>ISM VA FAMILIYA</label>
+    <input id="eduRegName" placeholder="Masalan: Ali Valiyev" maxlength="100">
+   </div>
+   <div class="edu-auth-field">
+    <label>SINF</label>
+    <select id="eduRegClass"></select>
+   </div>
+   <div class="edu-auth-field">
+    <label>YANGI LOGIN</label>
+    <input id="eduRegLogin" placeholder="Masalan: ali_08" maxlength="30" autocomplete="username">
+   </div>
+   <div class="edu-auth-field">
+    <label>O‘ZINGIZ O‘YLAB TOPGAN PAROL</label>
+    <input id="eduRegPassword" type="password" placeholder="Kamida 8 ta belgi" autocomplete="new-password">
+   </div>
+   <div class="edu-auth-field">
+    <label>PAROLNI TAKRORLANG</label>
+    <input id="eduRegConfirm" type="password" placeholder="Parolni qayta kiriting" autocomplete="new-password">
+   </div>
+   <button class="edu-auth-submit" onclick="eduRegister()">Akkaunt yaratish →</button>
+   <div class="edu-auth-switch">
+    Akkauntingiz bormi?
+    <button onclick="eduSwitchAuth('login')">Kirish</button>
+   </div>
+  </div>
+
+  <div class="edu-auth-note">
+   EduClass · Informatika xonasi<br>
+   Shaxsiy akkauntingizni boshqa o‘quvchilar bilan ulashmang.
+  </div>
+ </div>
+</div>
+
+<!-- LEFT NAVIGATION -->
+<aside class="edu-sidebar" id="eduSidebar">
+ <div class="edu-sidebar-logo">Edu<span>Class.</span></div>
+ <div class="edu-side-label">ASOSIY MENYU</div>
+
+ <div class="edu-sidebar-menu">
+  <button class="edu-side-button selected" onclick="eduNavigate('entry')">
+   <span class="edu-side-icon">＋</span>
+   Ma'lumot kiritish
+  </button>
+  <button class="edu-side-button" onclick="eduNavigate('computers')">
+   <span class="edu-side-icon">▦</span>
+   Kompyuterlar
+  </button>
+  <button class="edu-side-button" onclick="eduNavigate('activity')">
+   <span class="edu-side-icon">◷</span>
+   Faoliyat tarixi
+  </button>
+  <button class="edu-side-button" onclick="eduNavigate('profile')">
+   <span class="edu-side-icon">♙</span>
+   Mening profilim
+  </button>
+ </div>
+
+ <div class="edu-side-profile">
+  <div class="edu-avatar" id="eduSideAvatar">E</div>
+  <div>
+   <strong id="eduSideName">O‘quvchi</strong>
+   <small id="eduSideClass">Sinf</small>
+  </div>
+ </div>
+</aside>
+
+<!-- STUDENT PROFILE -->
+<section class="edu-profile-screen" id="eduProfile">
+ <div class="container">
+  <div class="top">
+   <div class="logo">Edu<span>Class.</span></div>
+   <button class="edu-logout" onclick="eduLogout()">Chiqish ↗</button>
+  </div>
+  <div class="heading">
+   <h1>Mening profilim</h1>
+   <p>Shaxsiy akkauntingiz va foydalanish ma’lumotlari.</p>
+  </div>
+
+  <div class="glass edu-profile-card">
+   <div class="edu-profile-avatar" id="eduProfileAvatar">E</div>
+   <h2 id="eduProfileName" style="margin:0 0 7px">O‘quvchi</h2>
+   <p id="eduProfileLogin" style="color:#8990a8;font-size:12px;margin:0"></p>
+
+   <div class="edu-profile-info">
+    <div><small>ISM VA FAMILIYA</small><strong id="eduInfoName">—</strong></div>
+    <div><small>SINF</small><strong id="eduInfoClass">—</strong></div>
+    <div><small>LOGIN</small><strong id="eduInfoLogin">—</strong></div>
+    <div><small>AKKAUNT HOLATI</small><strong style="color:#369b68">Faol</strong></div>
+    <div><small>JAMI FOYDALANISHLARIM</small><strong id="eduInfoCount">0</strong></div>
+    <div><small>AKKAUNT YARATILGAN</small><strong id="eduInfoCreated">—</strong></div>
+   </div>
+
+   <div class="actions">
+    <button class="btn" onclick="eduChangePassword()">Parolni almashtirish</button>
+    <button class="edu-logout" onclick="eduLogout()">Akkauntdan chiqish</button>
+   </div>
+  </div>
+
+  <div class="glass panel" style="margin-top:20px">
+   <h3>Kompyuterlar tarixi</h3>
+   <div class="edu-history-banner">
+    Bu yerda siz tanlagan kompyuterdan oldin va keyin foydalangan barcha o‘quvchilarning yozuvlari ko‘rinadi. Buning uchun Kompyuterlar bo‘limidan istalgan kompyuterni tanlang.
+   </div>
+   <button class="btn" onclick="eduNavigate('computers')">Kompyuterlar tarixini ko‘rish →</button>
+  </div>
+ </div>
+</section>
+
+<script>
+/* ==========================================
+   EDUCLASS ACCOUNT ENGINE
+   ========================================== */
+
+(function(){
+
+const ACCOUNT_KEY='educlass_accounts_v1';
+let currentAccount=null;
+
+function getAccounts(){
+ try{return JSON.parse(localStorage.getItem(ACCOUNT_KEY)||'[]')}
+ catch(e){return []}
+}
+
+function saveAccounts(data){
+ localStorage.setItem(ACCOUNT_KEY,JSON.stringify(data));
+}
+
+function showError(message){
+ const box=document.getElementById('eduAuthError');
+ box.textContent=message;
+ box.style.display='block';
+}
+
+function clearError(){
+ document.getElementById('eduAuthError').style.display='none';
+}
+
+function initials(name){
+ return name.trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
+}
+
+function fillClassOptions(){
+ const select=document.getElementById('eduRegClass');
+ select.innerHTML='<option value="">Sinfingizni tanlang</option>';
+ if(typeof classes!=='undefined'){
+  classes.forEach(c=>{
+   const option=document.createElement('option');
+   option.value=c;
+   option.textContent=c;
+   select.appendChild(option);
+  });
+ }
+}
+
+window.eduSwitchAuth=function(mode){
+ clearError();
+ document.getElementById('eduLoginForm').style.display=mode==='login'?'block':'none';
+ document.getElementById('eduRegisterForm').style.display=mode==='register'?'block':'none';
+ document.getElementById('eduAuthSubtitle').textContent=
+  mode==='login'?'Akkauntingizga kiring':'Yangi shaxsiy akkaunt yarating';
+};
+
+async function passwordHash(password,salt){
+ if(!window.crypto?.subtle){
+  throw new Error('Xavfsiz parol tekshiruvi ishlamadi. Saytni VS Code Live Server orqali oching.');
+ }
+ const encoder=new TextEncoder();
+ const key=await crypto.subtle.importKey(
+  'raw',encoder.encode(password),'PBKDF2',false,['deriveBits']
+ );
+ const bits=await crypto.subtle.deriveBits({
+  name:'PBKDF2',
+  salt:encoder.encode(salt),
+  iterations:150000,
+  hash:'SHA-256'
+ },key,256);
+ return Array.from(new Uint8Array(bits))
+  .map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+window.eduRegister=async function(){
+ clearError();
+
+ const name=document.getElementById('eduRegName').value.trim();
+ const studentClass=document.getElementById('eduRegClass').value;
+ const login=document.getElementById('eduRegLogin').value.trim().toLowerCase();
+ const password=document.getElementById('eduRegPassword').value;
+ const confirmPassword=document.getElementById('eduRegConfirm').value;
+
+ if(name.length<3)return showError('Ism va familiyangizni to‘liq kiriting.');
+ if(!studentClass)return showError('Sinfingizni tanlang.');
+ if(!/^[a-z0-9_.-]{3,30}$/.test(login))
+  return showError('Login 3–30 belgi bo‘lsin. Faqat lotin harflari, raqam, nuqta, _ yoki - ishlating.');
+ if(password.length<8)return showError('Parol kamida 8 ta belgidan iborat bo‘lishi kerak.');
+ if(password!==confirmPassword)return showError('Parollar bir-biriga mos kelmadi.');
+
+ const accounts=getAccounts();
+ if(accounts.some(a=>a.login===login))
+  return showError('Bu login band. Boshqa login tanlang.');
+
+ try{
+  const salt=crypto.getRandomValues(new Uint8Array(16));
+  const saltString=Array.from(salt).map(x=>x.toString(16).padStart(2,'0')).join('');
+  const hash=await passwordHash(password,saltString);
+
+  const account={
+   id:crypto.randomUUID(),
+   name,
+   studentClass,
+   login,
+   salt:saltString,
+   passwordHash:hash,
+   createdAt:new Date().toISOString()
+  };
+
+  accounts.push(account);
+  saveAccounts(accounts);
+  enterAccount(account);
+ }catch(error){
+  showError(error.message||'Akkaunt yaratishda xatolik yuz berdi.');
+ }
+};
+
+window.eduLogin=async function(){
+ clearError();
+ const login=document.getElementById('eduLoginName').value.trim().toLowerCase();
+ const password=document.getElementById('eduLoginPassword').value;
+
+ if(!login||!password)return showError('Login va parolni kiriting.');
+
+ const account=getAccounts().find(a=>a.login===login);
+ if(!account)return showError('Bunday akkaunt topilmadi.');
+
+ try{
+  const hash=await passwordHash(password,account.salt);
+  if(hash!==account.passwordHash)
+   return showError('Parol noto‘g‘ri.');
+
+  enterAccount(account);
+ }catch(error){
+  showError(error.message||'Kirishda xatolik yuz berdi.');
+ }
+};
+function enterAccount(account){
+ currentAccount=account;
+ window.eduCurrentAccount=account;
+ document.getElementById('eduAuth').style.display='none';
+ document.getElementById('eduSidebar').style.display='block';
+ document.body.classList.add('edu-logged');
+
+ const avatar=initials(account.name)||'E';
+ document.getElementById('eduSideAvatar').textContent=avatar;
+ document.getElementById('eduSideName').textContent=account.name;
+ document.getElementById('eduSideClass').textContent=account.studentClass;
+ document.getElementById('eduProfileAvatar').textContent=avatar;
+ document.getElementById('eduProfileName').textContent=account.name;
+ document.getElementById('eduProfileLogin').textContent='@'+account.login;
+ document.getElementById('eduInfoName').textContent=account.name;
+ document.getElementById('eduInfoClass').textContent=account.studentClass;
+ document.getElementById('eduInfoLogin').textContent=account.login;
+ document.getElementById('eduInfoCreated').textContent=
+  new Date(account.createdAt).toLocaleDateString('uz-UZ');
+
+ updateProfileCount();
+
+ const studentInput=document.getElementById('student');
+ if(studentInput){
+  studentInput.value=account.name;
+  studentInput.readOnly=true;
+ }
+
+ if(typeof show==='function')show('classes');
+ eduSetSelected(0);
+}
+
+function updateProfileCount(){
+ if(!currentAccount)return;
+ const mine=typeof records!=='undefined'
+  ?records.filter(r=>r.accountLogin===currentAccount.login||(
+    r.name===currentAccount.name&&r.class===currentAccount.studentClass
+   )).length
+  :0;
+ document.getElementById('eduInfoCount').textContent=mine;
+}
+
+window.eduLogout=function(){
+ if(!confirm('Akkauntdan chiqishni xohlaysizmi?'))return;
+ currentAccount=null;
+ document.getElementById('eduSidebar').style.display='none';
+ document.getElementById('eduAuth').style.display='flex';
+ document.body.classList.remove('edu-logged');
+ document.getElementById('eduLoginPassword').value='';
+ document.getElementById('eduLoginName').value='';
+ eduSwitchAuth('login');
+};
+
+window.eduNavigate=function(page){
+ document.querySelectorAll('.edu-side-button').forEach(b=>b.classList.remove('selected'));
+ const buttons=document.querySelectorAll('.edu-side-button');
+ const indexes={entry:0,computers:1,activity:2,profile:3};
+ if(indexes[page]!==undefined)buttons[indexes[page]].classList.add('selected');
+
+ document.getElementById('eduProfile').classList.remove('active');
+
+ if(page==='entry'){
+  show('classes');
+ }else if(page==='computers'){
+  show('computers');
+ }else if(page==='activity'){
+  if(typeof openEduActivity==='function')openEduActivity();
+  else alert('Faoliyat lentasi hali mavjud emas.');
+ }else if(page==='profile'){
+  updateProfileCount();
+  document.getElementById('eduProfile').classList.add('active');
+ }
+};
+
+function eduSetSelected(index){
+ const buttons=document.querySelectorAll('.edu-side-button');
+ buttons.forEach((b,i)=>b.classList.toggle('selected',i===index));
+}
+
+/* Use the logged-in student's own name */
+const originalChooseClass=window.chooseClass;
+if(typeof originalChooseClass==='function'){
+ window.chooseClass=function(c){
+  originalChooseClass(c);
+  if(currentAccount){
+   const input=document.getElementById('student');
+   input.value=currentAccount.name;
+   input.readOnly=true;
+  }
+ };
+}
+
+/* Add account identity to each new computer record */
+const recordForm=document.getElementById('recordForm');
+if(recordForm){
+ recordForm.addEventListener('submit',function(){
+  if(!currentAccount)return;
+  setTimeout(()=>{
+   if(typeof records!=='undefined'&&records.length){
+    const last=records[records.length-1];
+    if(last.name===currentAccount.name){
+     last.accountLogin=currentAccount.login;
+     last.accountId=currentAccount.id;
+     save();
+     updateProfileCount();
+    }
+   }
+  },0);
+ });
+}
+
+/* Keep the user inside the account system */
+const oldShow=window.show;
+if(typeof oldShow==='function'){
+ window.show=function(id){
+  if(!currentAccount)return;
+  if(id==='eduProfile'){
+   document.getElementById('eduProfile').classList.add('active');
+   return;
+  }
+  document.getElementById('eduProfile').classList.remove('active');
+  oldShow(id);
+ };
+}
+
+/* Keyboard enter support */
+document.getElementById('eduLoginPassword').addEventListener('keydown',e=>{
+ if(e.key==='Enter')eduLogin();
+});
+document.getElementById('eduRegConfirm').addEventListener('keydown',e=>{
+ if(e.key==='Enter')eduRegister();
+});
+
+fillClassOptions();
+
+})();
+</script>
+<!-- END EDUCLASS ACCOUNT SYSTEM -->
+
+<!-- ==========================================
+     EDUCLASS PROFILE 2.0
+     AVATAR + STATISTICS + PERSONAL SETTINGS
+========================================== -->
+
+<style>
+.ecp-wrap{max-width:1100px;margin:0 auto 40px}
+.ecp-hero{display:flex;align-items:center;gap:24px;padding:28px;position:relative;overflow:hidden}
+.ecp-hero:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;background:#a9b9ff20;right:-65px;top:-90px}
+.ecp-avatar-wrap{position:relative;flex-shrink:0}
+.ecp-avatar-big{width:112px;height:112px;border-radius:35px;background:linear-gradient(135deg,#7189ee,#b69be9);display:grid;place-items:center;color:white;font-size:36px;font-weight:900;background-size:cover;background-position:center;box-shadow:0 12px 30px #7189ee35}
+.ecp-avatar-edit{position:absolute;right:-7px;bottom:-7px;width:37px;height:37px;border:3px solid white;border-radius:13px;background:#7189ee;color:white;font-size:17px;cursor:pointer}
+.ecp-hero-info{position:relative;z-index:1;min-width:0}
+.ecp-hero-info h2{font-size:24px;margin:0 0 7px;overflow-wrap:anywhere}
+.ecp-hero-info p{font-size:12px;color:#858ba5;margin:0 0 13px}
+.ecp-tag{display:inline-block;padding:7px 11px;background:#edf0ff;color:#6e80d2;border-radius:20px;font-size:10px;font-weight:800}
+.ecp-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:18px 0}
+.ecp-stat{padding:20px;min-width:0}
+.ecp-stat-icon{width:37px;height:37px;border-radius:12px;background:#edf0ff;display:grid;place-items:center;font-size:17px;margin-bottom:13px}
+.ecp-stat small{display:block;font-size:10px;color:#858ba5;font-weight:800;line-height:1.5}
+.ecp-stat strong{display:block;font-size:27px;margin-top:7px;overflow-wrap:anywhere}
+.ecp-stat p{font-size:10px;color:#9a9fb2;margin:5px 0 0}
+.ecp-section{padding:25px;margin-top:17px}
+.ecp-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.ecp-section-head h3{margin:0;font-size:16px}
+.ecp-edit-btn{padding:11px 15px;border-radius:12px;background:#edf0ff;color:#687bd0;font-size:11px;font-weight:800}
+.ecp-info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ecp-info-item{padding:17px;border-radius:15px;background:#f5f6fc;min-width:0}
+.ecp-info-item small{display:block;color:#9298ae;font-size:10px;font-weight:700;margin-bottom:8px}
+.ecp-info-item strong{font-size:13px;overflow-wrap:anywhere}
+.ecp-modal{position:fixed;inset:0;z-index:30;background:#252b4566;backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:18px}
+.ecp-modal.open{display:flex}
+.ecp-modal-card{width:100%;max-width:460px;background:#fff;border-radius:24px;padding:26px;box-shadow:0 25px 80px #252b4530;max-height:90vh;overflow:auto}
+.ecp-modal-card h3{margin:0 0 7px;font-size:21px}
+.ecp-modal-card>p{color:#858ba5;font-size:12px;line-height:1.6;margin:0 0 20px}
+.ecp-input{width:100%;padding:13px;border:1px solid #e7eaf5;border-radius:12px;margin:7px 0 14px;outline:none;background:#fff;color:#252b45}
+.ecp-input:focus{border-color:#8194ee;box-shadow:0 0 0 3px #8194ee20}
+.ecp-label{display:block;font-size:11px;color:#777f9e;font-weight:800}
+.ecp-modal-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.ecp-modal-actions button{flex:1;min-width:110px}
+.ecp-secondary{background:#f1f2f8;color:#69738f;padding:13px;border-radius:12px;font-weight:800}
+.ecp-danger{background:#fff0f0;color:#d45e69;padding:11px;border-radius:11px;font-size:11px;font-weight:800}
+.ecp-recent{display:flex;flex-direction:column;gap:10px}
+.ecp-recent-item{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid #edf0f7;border-radius:14px}
+.ecp-recent-icon{width:39px;height:39px;border-radius:13px;background:#edf0ff;display:grid;place-items:center}
+.ecp-recent-item strong{display:block;font-size:12px}
+.ecp-recent-item small{display:block;color:#9298ae;font-size:10px;margin-top:5px}
+.ecp-empty{padding:25px;text-align:center;color:#9298ae;font-size:12px}
+@media(max-width:750px){
+ .ecp-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ecp-hero{padding:20px;gap:17px}
+ .ecp-avatar-big{width:82px;height:82px;border-radius:26px;font-size:27px}
+ .ecp-hero-info h2{font-size:19px}
+ .ecp-section{padding:18px}
+}
+@media(max-width:420px){
+ .ecp-hero{align-items:flex-start}
+ .ecp-info-grid{grid-template-columns:1fr}
+ .ecp-stat{padding:15px}
+ .ecp-stat strong{font-size:23px}
+}
+</style>
+
+<div class="ecp-modal" id="ecpEditModal">
+ <div class="ecp-modal-card">
+  <h3>Shaxsiy ma’lumotlar</h3>
+  <p>Profilingizdagi ma’lumotlarni yangilang.</p>
+
+  <label class="ecp-label">ISM VA FAMILIYA</label>
+  <input class="ecp-input" id="ecpName" maxlength="100">
+
+  <label class="ecp-label">SINF</label>
+  <select class="ecp-input" id="ecpClass"></select>
+
+  <label class="ecp-label">LOGIN</label>
+  <input class="ecp-input" id="ecpLogin" maxlength="30">
+
+  <div class="ecp-modal-actions">
+   <button class="btn" onclick="ecpSaveDetails()">Saqlash</button>
+   <button class="ecp-secondary" onclick="ecpCloseModal()">Bekor qilish</button>
+  </div>
+ </div>
+</div>
+
+<div class="ecp-modal" id="ecpPasswordModal">
+ <div class="ecp-modal-card">
+  <h3>Parolni almashtirish</h3>
+  <p>Yangi parolingiz kamida 8 ta belgidan iborat bo‘lsin.</p>
+
+  <label class="ecp-label">ESKI PAROL</label>
+  <input class="ecp-input" id="ecpOldPassword" type="password">
+
+  <label class="ecp-label">YANGI PAROL</label>
+  <input class="ecp-input" id="ecpNewPassword" type="password">
+
+  <label class="ecp-label">YANGI PAROLNI TAKRORLANG</label>
+  <input class="ecp-input" id="ecpConfirmPassword" type="password">
+
+  <div class="ecp-modal-actions">
+   <button class="btn" onclick="ecpUpdatePassword()">Parolni saqlash</button>
+   <button class="ecp-secondary" onclick="ecpCloseModal()">Bekor qilish</button>
+  </div>
+ </div>
+</div>
+
+<input type="file" id="ecpAvatarFile" accept="image/*" hidden>
+
+<script>
+(function(){
+
+const ACCOUNT_KEY='educlass_accounts_v1';
+const AVATAR_MAX=320;
+
+function account(){
+ return window.eduCurrentAccount||null;
+}
+
+function accounts(){
+ try{return JSON.parse(localStorage.getItem(ACCOUNT_KEY)||'[]')}
+ catch(e){return []}
+}
+
+function saveAccounts(list){
+ localStorage.setItem(ACCOUNT_KEY,JSON.stringify(list));
+}
+
+function initials(name){
+ return (name||'E').trim().split(/\s+/).slice(0,2)
+  .map(x=>x[0]||'').join('').toUpperCase();
+}
+
+function myRecords(){
+ const a=account();
+ if(!a)return [];
+
+ return records.filter(r=>
+  (r.accountId&&r.accountId===a.id)||
+  (!r.accountId&&r.name===a.name&&r.class===a.studentClass)
+ ).sort((x,y)=>(y.created||0)-(x.created||0));
+}
+
+function setAvatar(element,acc){
+ if(!element)return;
+ if(acc&&acc.avatar){
+  element.style.backgroundImage=`url("${acc.avatar}")`;
+  element.textContent='';
+ }else{
+  element.style.backgroundImage='';
+  element.textContent=initials(acc?.name);
+ }
+}
+
+function refreshProfile(){
+ const a=account();
+ if(!a)return;
+
+ document.getElementById('eduProfileName').textContent=a.name;
+ document.getElementById('eduProfileLogin').textContent='@'+a.login;
+ document.getElementById('eduInfoName').textContent=a.name;
+ document.getElementById('eduInfoClass').textContent=a.studentClass;
+ document.getElementById('eduInfoLogin').textContent=a.login;
+
+ document.getElementById('eduSideName').textContent=a.name;
+ document.getElementById('eduSideClass').textContent=a.studentClass;
+
+ setAvatar(document.getElementById('eduSideAvatar'),a);
+ setAvatar(document.getElementById('eduProfileAvatar'),a);
+ setAvatar(document.getElementById('ecpAvatar'),a);
+
+ const mine=myRecords();
+ const pcCounts={};
+ mine.forEach(r=>{
+  pcCounts[r.pc]=(pcCounts[r.pc]||0)+1;
+ });
+
+ const uniquePCs=new Set(mine.map(r=>r.pc)).size;
+ const mostUsed=Object.entries(pcCounts).sort((x,y)=>y[1]-x[1])[0];
+
+ document.getElementById('eduInfoCount').textContent=mine.length;
+ document.getElementById('ecpTotal').textContent=mine.length;
+ document.getElementById('ecpPCCount').textContent=uniquePCs;
+ document.getElementById('ecpLast').textContent=mine[0]?.date||'—';
+ document.getElementById('ecpFavorite').textContent=
+  mostUsed?'PC-'+String(mostUsed[0]).padStart(2,'0'):'—';
+
+ renderRecent(mine);
+}
+
+function renderRecent(mine){
+ const box=document.getElementById('ecpRecent');
+ box.innerHTML='';
+
+ if(!mine.length){
+  box.innerHTML='<div class="ecp-empty">Siz hali foydalanish tarixi kiritmagansiz.</div>';
+  return;
+ }
+
+ mine.slice(0,5).forEach(r=>{
+  const item=document.createElement('div');
+  item.className='ecp-recent-item';
+
+  const icon=document.createElement('div');
+  icon.className='ecp-recent-icon';
+  icon.textContent='🖥️';
+
+  const info=document.createElement('div');
+  info.style.flex='1';
+
+  const title=document.createElement('strong');
+  title.textContent='Kompyuter №'+r.pc;
+
+  const detail=document.createElement('small');
+  detail.textContent=(r.date||'Sana yo‘q')+' · '+(r.lesson||'—')+'-dars · '+(r.class||'');
+
+  info.append(title,detail);
+  item.append(icon,info);
+  box.append(item);
+ });
+}
+
+/* Add profile interface */
+function buildProfile(){
+ const profile=document.getElementById('eduProfile');
+ if(!profile||document.getElementById('ecpAdded'))return;
+
+ const oldCard=profile.querySelector('.edu-profile-card');
+ if(!oldCard)return;
+
+ const wrap=document.createElement('div');
+ wrap.className='ecp-wrap';
+ wrap.id='ecpAdded';
+
+ wrap.innerHTML=`
+  <div class="glass ecp-hero">
+   <div class="ecp-avatar-wrap">
+    <div class="ecp-avatar-big" id="ecpAvatar">E</div>
+    <button class="ecp-avatar-edit" onclick="document.getElementById('ecpAvatarFile').click()" title="Rasmni almashtirish">✎</button>
+   </div>
+   <div class="ecp-hero-info">
+    <h2 id="ecpHeroName">O‘quvchi</h2>
+    <p id="ecpHeroLogin">@login</p>
+    <span class="ecp-tag">✦ EduClass o‘quvchisi</span>
+    <div style="margin-top:13px">
+     <button class="ecp-danger" onclick="ecpRemoveAvatar()">Rasmni o‘chirish</button>
+    </div>
+   </div>
+  </div>
+
+  <div class="ecp-stats">
+   <div class="glass ecp-stat">
+    <div class="ecp-stat-icon">📚</div>
+    <small>JAMI FOYDALANISHLARIM</small>
+    <strong id="ecpTotal">0</strong>
+    <p>Kiritilgan yozuvlar</p>
+   </div>
+   <div class="glass ecp-stat">
+    <div class="ecp-stat-icon">🖥️</div>
+    <small>ISHLATILGAN KOMPYUTERLAR</small>
+    <strong id="ecpPCCount">0</strong>
+    <p>Turli kompyuterlar</p>
+   </div>
+   <div class="glass ecp-stat">
+    <div class="ecp-stat-icon">🕒</div>
+    <small>OXIRGI FAOLLIK</small>
+    <strong id="ecpLast" style="font-size:16px">—</strong>
+    <p>Oxirgi yozuv sanasi</p>
+   </div>
+   <div class="glass ecp-stat">
+    <div class="ecp-stat-icon">⭐</div>
+    <small>ENG KO‘P ISHLATILGAN</small>
+    <strong id="ecpFavorite" style="font-size:21px">—</strong>
+    <p>Eng ko‘p foydalangan PC</p>
+   </div>
+  </div>
+
+  <div class="glass ecp-section">
+   <div class="ecp-section-head">
+    <h3>Shaxsiy ma’lumotlar</h3>
+    <button class="ecp-edit-btn" onclick="ecpOpenEdit()">✎ Tahrirlash</button>
+   </div>
+   <div class="ecp-info-grid">
+    <div class="ecp-info-item"><small>ISM VA FAMILIYA</small><strong id="ecpInfoName">—</strong></div>
+    <div class="ecp-info-item"><small>SINF</small><strong id="ecpInfoClass">—</strong></div>
+    <div class="ecp-info-item"><small>LOGIN</small><strong id="ecpInfoLogin">—</strong></div>
+    <div class="ecp-info-item"><small>AKKAUNT YARATILGAN</small><strong id="ecpCreated">—</strong></div>
+   </div>
+   <div class="actions">
+    <button class="btn" onclick="ecpOpenPassword()">🔒 Parolni almashtirish</button>
+   </div>
+  </div>
+
+  <div class="glass ecp-section">
+   <div class="ecp-section-head">
+    <h3>So‘nggi faoliyatlarim</h3>
+    <span class="ecp-tag">Oxirgi 5 ta yozuv</span>
+   </div>
+   <div class="ecp-recent" id="ecpRecent"></div>
+  </div>
+ `;
+
+ oldCard.insertAdjacentElement('beforebegin',wrap);
+
+ document.getElementById('eduInfoName').parentElement.style.display='none';
+ document.getElementById('eduInfoClass').parentElement.style.display='none';
+ document.getElementById('eduInfoLogin').parentElement.style.display='none';
+ document.getElementById('eduInfoCount').parentElement.style.display='none';
+
+ document.getElementById('ecpAvatarFile').addEventListener('change',uploadAvatar);
+
+ const oldPasswordButton=Array.from(profile.querySelectorAll('button'))
+  .find(b=>b.textContent.includes('Parolni almashtirish'));
+ if(oldPasswordButton)oldPasswordButton.onclick=ecpOpenPassword;
+
+ const a=account();
+ if(a){
+  const c=document.getElementById('ecpClass');
+  c.innerHTML='<option value="">Sinfni tanlang</option>';
+  classes.forEach(cl=>{
+   const op=document.createElement('option');
+   op.value=cl;
+   op.textContent=cl;
+   c.appendChild(op);
+  });
+ }
+}
+
+/* Image upload and compression */
+function uploadAvatar(e){
+ const file=e.target.files?.[0];
+ if(!file)return;
+
+ if(!file.type.startsWith('image/')){
+  alert('Faqat rasm faylini tanlang.');
+  e.target.value='';
+  return;
+ }
+
+ if(file.size>8*1024*1024){
+  alert('Rasm hajmi 8 MB dan kichik bo‘lishi kerak.');
+  e.target.value='';
+  return;
+ }
+
+ const reader=new FileReader();
+ reader.onload=()=>{
+  const img=new Image();
+  img.onload=()=>{
+   const canvas=document.createElement('canvas');
+   const scale=Math.min(1,AVATAR_MAX/Math.max(img.width,img.height));
+   canvas.width=Math.round(img.width*scale);
+   canvas.height=Math.round(img.height*scale);
+   const ctx=canvas.getContext('2d');
+   ctx.drawImage(img,0,0,canvas.width,canvas.height);
+
+   const data=canvas.toDataURL('image/jpeg',.78);
+   updateAccount({avatar:data});
+   refreshProfile();
+   alert('Profil rasmi yangilandi!');
+   e.target.value='';
+  };
+  img.onerror=()=>alert('Rasmni o‘qib bo‘lmadi.');
+  img.src=reader.result;
+ };
+ reader.readAsDataURL(file);
+}
+
+function updateAccount(changes){
+ const a=account();
+ if(!a)return false;
+
+ const list=accounts();
+ const index=list.findIndex(x=>x.id===a.id);
+ if(index<0)return false;
+
+ Object.assign(list[index],changes);
+ saveAccounts(list);
+ Object.assign(a,changes);
+ window.eduCurrentAccount=a;
+ return true;
+}
+
+window.ecpRemoveAvatar=function(){
+ const a=account();
+ if(!a||!a.avatar)return alert('Profil rasm mavjud emas.');
+ if(!confirm('Profil rasmini o‘chirishni xohlaysizmi?'))return;
+ updateAccount({avatar:''});
+ refreshProfile();
+};
+
+window.ecpOpenEdit=function(){
+ const a=account();
+ if(!a)return;
+ document.getElementById('ecpName').value=a.name;
+ document.getElementById('ecpClass').value=a.studentClass;
+ document.getElementById('ecpLogin').value=a.login;
+ document.getElementById('ecpEditModal').classList.add('open');
+};
+
+window.ecpCloseModal=function(){
+ document.querySelectorAll('.ecp-modal').forEach(m=>m.classList.remove('open'));
+};
+
+window.ecpSaveDetails=function(){
+ const a=account();
+ if(!a)return;
+
+ const name=document.getElementById('ecpName').value.trim();
+ const studentClass=document.getElementById('ecpClass').value;
+ const login=document.getElementById('ecpLogin').value.trim().toLowerCase();
+
+ if(name.length<3)return alert('Ism-familiyani to‘liq kiriting.');
+ if(!studentClass)return alert('Sinfni tanlang.');
+ if(!/^[a-z0-9_.-]{3,30}$/.test(login))
+  return alert('Login 3–30 belgidan iborat bo‘lishi kerak.');
+
+ const list=accounts();
+ if(list.some(x=>x.id!==a.id&&x.login===login))
+  return alert('Bu login boshqa akkauntda ishlatilmoqda.');
+
+ updateAccount({name,studentClass,login});
+ refreshProfile();
+
+ const studentInput=document.getElementById('student');
+ if(studentInput)studentInput.value=name;
+
+ ecpCloseModal();
+ alert('Shaxsiy ma’lumotlar yangilandi!');
+};
+
+function hashPassword(password,salt){
+ const encoder=new TextEncoder();
+ return crypto.subtle.importKey(
+  'raw',encoder.encode(password),'PBKDF2',false,['deriveBits']
+ ).then(key=>crypto.subtle.deriveBits({
+  name:'PBKDF2',
+  salt:encoder.encode(salt),
+  iterations:150000,
+  hash:'SHA-256'
+ },key,256)).then(bits=>
+  Array.from(new Uint8Array(bits))
+   .map(b=>b.toString(16).padStart(2,'0')).join('')
+ );
+}
+
+window.ecpOpenPassword=function(){
+ document.getElementById('ecpOldPassword').value='';
+ document.getElementById('ecpNewPassword').value='';
+ document.getElementById('ecpConfirmPassword').value='';
+ document.getElementById('ecpPasswordModal').classList.add('open');
+};
+
+window.ecpUpdatePassword=async function(){
+ const a=account();
+ if(!a)return;
+
+ const oldPass=document.getElementById('ecpOldPassword').value;
+ const newPass=document.getElementById('ecpNewPassword').value;
+ const confirmPass=document.getElementById('ecpConfirmPassword').value;
+
+ if(!oldPass||!newPass||!confirmPass)
+  return alert('Barcha parol maydonlarini to‘ldiring.');
+ if(newPass.length<8)
+  return alert('Yangi parol kamida 8 ta belgidan iborat bo‘lsin.');
+ if(newPass!==confirmPass)
+  return alert('Yangi parollar mos kelmadi.');
+
+ try{
+  const oldHash=await hashPassword(oldPass,a.salt);
+  if(oldHash!==a.passwordHash)
+   return alert('Eski parol noto‘g‘ri.');
+
+  const random=crypto.getRandomValues(new Uint8Array(16));
+  const salt=Array.from(random).map(x=>x.toString(16).padStart(2,'0')).join('');
+  const passwordHash=await hashPassword(newPass,salt);
+
+  updateAccount({salt,passwordHash});
+  ecpCloseModal();
+  alert('Parol muvaffaqiyatli almashtirildi!');
+ }catch(error){
+  alert('Parolni almashtirishda xatolik yuz berdi.');
+ }
+};
+
+/* Update account creation date and extra identity */
+const oldEnter=window.eduCurrentAccount;
+function refreshCreated(){
+ const a=account();
+ if(!a)return;
+ document.getElementById('ecpCreated').textContent=
+  a.createdAt?new Date(a.createdAt).toLocaleDateString('uz-UZ'):'—';
+ document.getElementById('ecpHeroName').textContent=a.name;
+ document.getElementById('ecpHeroLogin').textContent='@'+a.login;
+}
+
+/* Refresh whenever profile is opened */
+const originalNavigate=window.eduNavigate;
+window.eduNavigate=function(page){
+ if(typeof originalNavigate==='function')originalNavigate(page);
+ if(page==='profile'){
+  buildProfile();
+  refreshProfile();
+  refreshCreated();
+ }
+};
+
+/* Keep the profile in sync after a new record is saved */
+document.getElementById('recordForm').addEventListener('submit',()=>{
+ setTimeout(()=>{
+  if(account()){
+   refreshProfile();
+   refreshCreated();
+  }
+ },80);
+});
+
+/* Close modal by clicking outside */
+document.querySelectorAll('.ecp-modal').forEach(modal=>{
+ modal.addEventListener('click',e=>{
+  if(e.target===modal)ecpCloseModal();
+ });
+});
+
+})();
+</script>
+<!-- END EDUCLASS PROFILE 2.0 -->
+
+<!-- =========================================
+     EDUCLASS 3.0 — 3D ROOM + PROBLEM CENTER
+     Mavjud index.html oxiriga qo‘shiladi
+========================================= -->
+
+<style>
+/* NEW SIDEBAR BUTTONS */
+.ecx-nav-button{
+ width:100%;display:flex;align-items:center;gap:11px;
+ padding:12px 11px;border:0;border-radius:12px;
+ background:transparent;color:#747c98;text-align:left;
+ font-size:11px;font-weight:700;cursor:pointer;
+ margin-bottom:4px;transition:.2s;
+}
+.ecx-nav-button:hover,.ecx-nav-button.selected{
+ background:#e9edff;color:#657ce0;
+}
+.ecx-nav-icon{
+ width:27px;height:27px;border-radius:9px;
+ background:#f0f2ff;display:grid;place-items:center;
+ font-size:14px;flex-shrink:0;
+}
+
+/* EXTRA SCREENS */
+.ecx-screen{
+ display:none;min-height:100vh;padding:35px;
+}
+.ecx-screen.active{
+ display:block;animation:appear .4s ease;
+}
+body.edu-logged .ecx-screen .container{
+ margin-left:225px;margin-right:25px;
+}
+.ecx-header{
+ display:flex;align-items:center;
+ justify-content:space-between;gap:15px;flex-wrap:wrap;
+ margin-bottom:25px;
+}
+.ecx-title{
+ font-size:36px;font-weight:900;
+ letter-spacing:-1.5px;margin:20px 0 8px;
+}
+.ecx-subtitle{
+ color:#858ba5;font-size:13px;line-height:1.6;
+ margin-bottom:25px;
+}
+
+/* 3D ROOM */
+.ecx-room-panel{
+ padding:25px;overflow:hidden;
+}
+.ecx-room-top{
+ display:flex;justify-content:space-between;
+ align-items:center;gap:12px;flex-wrap:wrap;
+ margin-bottom:20px;
+}
+.ecx-room-legend{
+ display:flex;gap:15px;flex-wrap:wrap;
+ font-size:11px;color:#858ba5;
+}
+.ecx-legend-item{display:flex;align-items:center;gap:6px}
+.ecx-dot{
+ width:10px;height:10px;border-radius:50%;
+ background:#59c99a;
+}
+.ecx-dot.broken{background:#ef858b}
+.ecx-dot.checking{background:#edbd66}
+
+.ecx-room-scene{
+ width:100%;min-height:440px;
+ display:flex;align-items:center;justify-content:center;
+ overflow:auto;padding:30px 10px;
+ background:linear-gradient(145deg,#edf0ff,#e9e4fa);
+ border-radius:22px;
+ perspective:1000px;
+}
+.ecx-room-floor{
+ width:min(760px,100%);
+ min-width:480px;
+ padding:35px;
+ border-radius:15px;
+ background:linear-gradient(145deg,#d8def5,#cbd3ed);
+ border:3px solid #fff;
+ box-shadow:0 22px 45px #596a9c20;
+ transform:rotateX(8deg) rotateY(-5deg);
+ transform-style:preserve-3d;
+}
+.ecx-room-wall{
+ height:34px;
+ margin:-35px -35px 25px;
+ border-radius:12px 12px 0 0;
+ background:linear-gradient(90deg,#c3cbed,#e5e9fa);
+ border-bottom:4px solid #b8c3e6;
+}
+.ecx-room-grid{
+ display:grid;
+ grid-template-columns:repeat(6,minmax(55px,1fr));
+ gap:19px 13px;
+}
+.ecx-desk{
+ min-width:0;position:relative;
+ padding:10px 5px 9px;
+ border-radius:12px;
+ background:linear-gradient(145deg,#fff,#e7eafa);
+ border:1px solid #fff;
+ box-shadow:0 7px 0 #aeb9dc,0 12px 15px #56658d20;
+ cursor:pointer;
+ transition:transform .2s,box-shadow .2s;
+ color:#4e587d;
+}
+.ecx-desk:hover{
+ transform:translateY(-7px);
+ box-shadow:0 12px 0 #aeb9dc,0 20px 20px #56658d25;
+}
+.ecx-monitor{
+ width:35px;height:25px;margin:0 auto 8px;
+ border:3px solid #8c9bd0;border-radius:5px;
+ background:linear-gradient(135deg,#b9d9ff,#d9c9ff);
+ position:relative;
+}
+.ecx-monitor:after{
+ content:"";position:absolute;
+ width:13px;height:3px;background:#8c9bd0;
+ bottom:-7px;left:8px;border-radius:5px;
+}
+.ecx-desk-number{
+ display:block;text-align:center;
+ font-size:11px;font-weight:900;
+ margin-top:9px;
+}
+.ecx-desk-status{
+ display:block;text-align:center;
+ font-size:8px;font-weight:900;
+ margin-top:5px;color:#39a878;
+}
+.ecx-desk.broken{
+ background:linear-gradient(145deg,#fff1f1,#ffe3e5);
+ box-shadow:0 7px 0 #e7b4ba,0 12px 15px #a65e7020;
+}
+.ecx-desk.broken .ecx-monitor{
+ background:linear-gradient(135deg,#ffc4c7,#f6a9b1);
+ border-color:#d78a91;
+}
+.ecx-desk.broken .ecx-desk-status{color:#d45e69}
+.ecx-desk.checking{
+ background:linear-gradient(145deg,#fff8e8,#fff0d4);
+ box-shadow:0 7px 0 #e7d1a7,0 12px 15px #a68a5020;
+}
+.ecx-desk.checking .ecx-desk-status{color:#bd9144}
+.ecx-room-caption{
+ text-align:center;color:#8990a8;
+ font-size:10px;margin-top:20px;
+}
+
+/* PC DETAIL MODAL */
+.ecx-modal{
+ position:fixed;inset:0;z-index:40;
+ display:none;align-items:center;justify-content:center;
+ padding:18px;background:#252b4566;
+ backdrop-filter:blur(8px);
+}
+.ecx-modal.open{display:flex}
+.ecx-modal-card{
+ width:100%;max-width:570px;
+ max-height:88vh;overflow:auto;
+ background:#fff;border-radius:24px;padding:25px;
+ box-shadow:0 25px 80px #252b4530;
+}
+.ecx-modal-head{
+ display:flex;justify-content:space-between;
+ align-items:flex-start;gap:15px;
+}
+.ecx-modal-head h2{margin:0;font-size:26px}
+.ecx-close{
+ width:35px;height:35px;border-radius:11px;
+ background:#f1f2f8;color:#66708e;font-size:18px;
+}
+.ecx-detail-status{
+ display:inline-block;padding:8px 12px;
+ border-radius:20px;background:#e5f7ed;
+ color:#369b68;font-size:10px;font-weight:900;
+ margin-top:12px;
+}
+.ecx-detail-status.broken{
+ background:#ffe9e9;color:#d45e69;
+}
+.ecx-detail-status.checking{
+ background:#fff3d9;color:#bd9144;
+}
+.ecx-detail-stats{
+ display:grid;grid-template-columns:repeat(2,1fr);
+ gap:10px;margin:20px 0;
+}
+.ecx-detail-stat{
+ background:#f5f6fc;border-radius:14px;padding:15px;
+}
+.ecx-detail-stat small{
+ display:block;font-size:10px;color:#9298ae;
+ margin-bottom:7px;
+}
+.ecx-detail-stat strong{font-size:16px}
+.ecx-history-list{
+ display:flex;flex-direction:column;gap:9px;
+ margin-top:15px;
+}
+.ecx-history-item{
+ padding:13px;border:1px solid #edf0f7;
+ border-radius:13px;
+}
+.ecx-history-item strong{
+ display:block;font-size:12px;margin-bottom:5px;
+}
+.ecx-history-item span{
+ color:#9298ae;font-size:10px;
+}
+.ecx-modal-actions{
+ display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;
+}
+.ecx-modal-actions button{flex:1;min-width:150px}
+
+/* PROBLEM CENTER */
+.ecx-issue-form{padding:25px}
+.ecx-fields{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:16px;
+}
+.ecx-field{display:flex;flex-direction:column;gap:8px}
+.ecx-field.full{grid-column:1/-1}
+.ecx-field label{
+ color:#777f9e;font-size:11px;font-weight:900;
+}
+.ecx-field input,.ecx-field select,.ecx-field textarea{
+ width:100%;padding:14px;border-radius:12px;
+ border:1px solid #e7eaf5;background:white;
+ color:#252b45;outline:none;
+}
+.ecx-field textarea{min-height:110px;resize:vertical}
+.ecx-field input:focus,.ecx-field select:focus,
+.ecx-field textarea:focus{
+ border-color:#8194ee;box-shadow:0 0 0 3px #8194ee20;
+}
+.ecx-issue-list{
+ display:flex;flex-direction:column;gap:12px;
+}
+.ecx-issue-card{
+ padding:18px;background:#fff;
+ border:1px solid #edf0f7;border-radius:16px;
+}
+.ecx-issue-head{
+ display:flex;justify-content:space-between;
+ align-items:center;gap:10px;flex-wrap:wrap;
+}
+.ecx-issue-head strong{font-size:13px}
+.ecx-issue-badge{
+ padding:7px 10px;border-radius:20px;
+ background:#fff3d9;color:#bd9144;
+ font-size:9px;font-weight:900;
+}
+.ecx-issue-card p{
+ color:#6f7791;font-size:12px;
+ line-height:1.6;margin:12px 0;
+ overflow-wrap:anywhere;
+}
+.ecx-issue-meta{
+ display:flex;gap:12px;flex-wrap:wrap;
+ color:#9298ae;font-size:10px;
+}
+.ecx-empty{
+ padding:35px;text-align:center;
+ color:#9298ae;font-size:12px;
+}
+.ecx-counter{
+ display:inline-flex;align-items:center;
+ justify-content:center;min-width:25px;height:25px;
+ padding:0 7px;border-radius:20px;
+ background:#edf0ff;color:#687bd0;
+ font-size:10px;font-weight:900;
+}
+@media(max-width:750px){
+ .ecx-screen{padding:18px 18px 110px}
+ body.edu-logged .ecx-screen .container{
+  margin-left:auto;margin-right:auto;margin-bottom:15px;
+ }
+ .ecx-title{font-size:29px}
+ .ecx-room-panel{padding:13px}
+ .ecx-room-scene{min-height:350px;padding:20px 8px}
+ .ecx-room-floor{padding:25px;min-width:480px}
+ .ecx-room-wall{margin:-25px -25px 20px}
+ .ecx-room-grid{gap:15px 10px}
+ .ecx-desk{padding:8px 3px}
+ .ecx-fields{grid-template-columns:1fr}
+ .ecx-field.full{grid-column:auto}
+ .ecx-issue-form{padding:18px}
+}
+</style>
+
+<!-- 3D ROOM SCREEN -->
+<section class="ecx-screen" id="ecxRoom">
+ <div class="container">
+  <div class="ecx-header">
+   <div class="logo">Edu<span>Class.</span></div>
+   <button class="back" onclick="eduNavigate('entry')">← Bosh sahifa</button>
+  </div>
+
+  <div class="ecx-title">3D Informatika xonasi</div>
+  <div class="ecx-subtitle">
+   Xonadagi kompyuterni tanlang. Uning holati va foydalanish tarixini ko‘ring.
+  </div>
+
+  <div class="glass ecx-room-panel">
+   <div class="ecx-room-top">
+    <strong>Kompyuterlar joylashuvi</strong>
+    <div class="ecx-room-legend">
+     <span class="ecx-legend-item"><i class="ecx-dot"></i>Ishlaydi</span>
+     <span class="ecx-legend-item"><i class="ecx-dot broken"></i>Nosoz</span>
+     <span class="ecx-legend-item"><i class="ecx-dot checking"></i>Tekshiruv</span>
+    </div>
+   </div>
+
+   <div class="ecx-room-scene">
+    <div class="ecx-room-floor">
+     <div class="ecx-room-wall"></div>
+     <div class="ecx-room-grid" id="ecxRoomGrid"></div>
+    </div>
+   </div>
+   <div class="ecx-room-caption">
+    18 ta kompyuter · Kompyuter haqida ma’lumot olish uchun ustiga bosing
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- PROBLEM REPORT SCREEN -->
+<section class="ecx-screen" id="ecxIssues">
+ <div class="container">
+  <div class="ecx-header">
+   <div class="logo">Edu<span>Class.</span></div>
+   <button class="back" onclick="eduNavigate('entry')">← Bosh sahifa</button>
+  </div>
+
+  <div class="ecx-title">Muammolar markazi</div>
+  <div class="ecx-subtitle">
+   Kompyuterda nosozlik yoki texnik muammo bo‘lsa, shu yerda xabar bering.
+  </div>
+
+  <div class="glass ecx-issue-form">
+   <h3 style="margin:0 0 20px">＋ Yangi murojaat</h3>
+   <form id="ecxIssueForm">
+    <div class="ecx-fields">
+     <div class="ecx-field">
+      <label>KOMPYUTER RAQAMI</label>
+      <select id="ecxIssuePC" required></select>
+     </div>
+     <div class="ecx-field">
+      <label>MUAMMO TURI</label>
+      <select id="ecxIssueCategory" required>
+       <option value="">Turini tanlang</option>
+       <option value="Monitor">Monitor</option>
+       <option value="Klaviatura yoki sichqoncha">Klaviatura yoki sichqoncha</option>
+       <option value="Internet">Internet</option>
+       <option value="Dasturiy ta’minot">Dasturiy ta’minot</option>
+       <option value="Kompyuter yoqilmayapti">Kompyuter yoqilmayapti</option>
+       <option value="Boshqa">Boshqa muammo</option>
+      </select>
+     </div>
+     <div class="ecx-field full">
+      <label>MUAMMO HAQIDA BATAFSIL</label>
+      <textarea id="ecxIssueDescription"
+       placeholder="Muammoni tushuntirib yozing..."
+       minlength="5" maxlength="500" required></textarea>
+     </div>
+    </div>
+    <div class="actions">
+     <button class="btn" type="submit">Murojaatni yuborish →</button>
+    </div>
+   </form>
+   <p class="note">
+    Murojaat shu brauzerda saqlanadi. Hozircha ma’lumotlar boshqa qurilmalarga avtomatik yuborilmaydi.
+   </p>
+  </div>
+
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:28px 0 15px">
+   <h3 style="margin:0">Yuborilgan murojaatlar</h3>
+   <span class="ecx-counter" id="ecxIssueCount">0</span>
+  </div>
+  <div class="ecx-issue-list" id="ecxIssueList"></div>
+  <div class="ecx-empty" id="ecxIssueEmpty">Hozircha murojaatlar mavjud emas.</div>
+ </div>
+</section>
+
+<!-- COMPUTER DETAILS MODAL -->
+<div class="ecx-modal" id="ecxPCModal">
+ <div class="ecx-modal-card">
+  <div class="ecx-modal-head">
+   <div>
+    <h2 id="ecxPCModalTitle">Kompyuter №1</h2>
+    <span class="ecx-detail-status" id="ecxPCModalStatus">ISHLAYDI</span>
+   </div>
+   <button class="ecx-close" onclick="ecxClosePC()">✕</button>
+  </div>
+
+  <div class="ecx-detail-stats">
+   <div class="ecx-detail-stat">
+    <small>JAMI FOYDALANISH</small>
+    <strong id="ecxPCUsage">0</strong>
+   </div>
+   <div class="ecx-detail-stat">
+    <small>OXIRGI FOYDALANUVCHI</small>
+    <strong id="ecxPCLast" style="font-size:13px">—</strong>
+   </div>
+  </div>
+
+  <h3 style="font-size:14px;margin:22px 0 5px">Oxirgi foydalanuvchilar</h3>
+  <div class="ecx-history-list" id="ecxPCHistory"></div>
+  <div class="ecx-empty" id="ecxPCEmpty">Hozircha foydalanish tarixi yo‘q.</div>
+
+  <div class="ecx-modal-actions">
+   <button class="btn" id="ecxPCFullHistory">To‘liq tarixni ko‘rish</button>
+   <button class="btn secondary" id="ecxPCReport">Muammo haqida xabar</button>
+  </div>
+ </div>
+</div>
+
+<script>
+(function(){
+ 'use strict';
+
+ const STATUS_KEY='educlass_pc_status_v1';
+ const ISSUE_KEY='educlass_issues_v1';
+
+ let currentPC=1;
+
+ function getAccount(){
+  return window.eduCurrentAccount||null;
+ }
+
+ function readJSON(key,fallback){
+  try{
+   const value=JSON.parse(localStorage.getItem(key)||'null');
+   return value===null?fallback:value;
+  }catch(e){
+   return fallback;
+  }
+ }
+
+ function getStatuses(){
+  const saved=readJSON(STATUS_KEY,{});
+  const result={};
+  for(let i=1;i<=18;i++){
+   result[i]=saved[i]|| (i===5?'broken':'working');
+  }
+  return result;
+ }
+
+ function getIssues(){
+  const data=readJSON(ISSUE_KEY,[]);
+  return Array.isArray(data)?data:[];
+ }
+
+ function saveIssues(data){
+  localStorage.setItem(ISSUE_KEY,JSON.stringify(data));
+ }
+
+ function escapeText(value){
+  return String(value??'');
+ }
+
+ /* Show one screen and hide all others */
+ function showExtra(id){
+  if(!getAccount()){
+   alert('Avval akkauntingizga kiring.');
+   return;
+  }
+
+  document.querySelectorAll(
+   '.screen,.feature-screen,.edu-profile-screen,.ecx-screen'
+  ).forEach(el=>el.classList.remove('active'));
+
+  const target=document.getElementById(id);
+  if(target)target.classList.add('active');
+
+  window.scrollTo(0,0);
+ }
+
+ /* Add new menu buttons */
+ const menu=document.querySelector('.edu-sidebar-menu');
+
+ if(menu&&!document.getElementById('ecxRoomNav')){
+  const roomButton=document.createElement('button');
+  roomButton.className='ecx-nav-button';
+  roomButton.id='ecxRoomNav';
+  roomButton.innerHTML='<span class="ecx-nav-icon">🏫</span>3D Xona';
+  roomButton.onclick=()=>window.ecxOpenRoom();
+  menu.appendChild(roomButton);
+
+  const issueButton=document.createElement('button');
+  issueButton.className='ecx-nav-button';
+  issueButton.id='ecxIssueNav';
+  issueButton.innerHTML='<span class="ecx-nav-icon">🛠️</span>Muammolar';
+  issueButton.onclick=()=>window.ecxOpenIssues();
+  menu.appendChild(issueButton);
+ }
+
+ function selectMenu(activeId){
+  document.querySelectorAll(
+   '.edu-side-button,.ecx-nav-button'
+  ).forEach(b=>b.classList.remove('selected'));
+
+  if(activeId){
+   document.getElementById(activeId)?.classList.add('selected');
+  }
+ }
+
+ /* Render the interactive room */
+ function renderRoom(){
+  const grid=document.getElementById('ecxRoomGrid');
+  const statuses=getStatuses();
+  grid.innerHTML='';
+
+  for(let i=1;i<=18;i++){
+   const status=statuses[i];
+   const desk=document.createElement('button');
+   desk.type='button';
+   desk.className='ecx-desk '+status;
+   desk.setAttribute('aria-label','Kompyuter '+i);
+
+   const monitor=document.createElement('div');
+   monitor.className='ecx-monitor';
+
+   const number=document.createElement('span');
+   number.className='ecx-desk-number';
+   number.textContent='PC-'+String(i).padStart(2,'0');
+
+   const label=document.createElement('span');
+   label.className='ecx-desk-status';
+   label.textContent=
+    status==='broken'?'NOSOZ':
+    status==='checking'?'TEKSHIRUV':'ISHLAYDI';
+
+   desk.append(monitor,number,label);
+   desk.addEventListener('click',()=>openPC(i));
+   grid.appendChild(desk);
+  }
+ }
+
+ function openPC(pc){
+  currentPC=pc;
+
+  const statuses=getStatuses();
+  const status=statuses[pc];
+  const list=records
+   .filter(r=>Number(r.pc)===pc)
+   .sort((a,b)=>(b.created||0)-(a.created||0));
+
+  document.getElementById('ecxPCModalTitle').textContent=
+   'Kompyuter №'+pc;
+
+  const badge=document.getElementById('ecxPCModalStatus');
+  badge.className='ecx-detail-status '+status;
+  badge.textContent=
+   status==='broken'?'NOSOZ':
+   status==='checking'?'TEKSHIRUVDA':'ISHLAYDI';
+
+  document.getElementById('ecxPCUsage').textContent=list.length;
+  document.getElementById('ecxPCLast').textContent=
+   list[0]?.name||'—';
+
+  const history=document.getElementById('ecxPCHistory');
+  history.innerHTML='';
+
+  list.slice(0,6).forEach(r=>{
+   const item=document.createElement('div');
+   item.className='ecx-history-item';
+
+   const name=document.createElement('strong');
+   name.textContent=r.name||'Noma’lum o‘quvchi';
+
+   const details=document.createElement('span');
+   details.textContent=
+    (r.class||'Sinf yo‘q')+' · '+(r.date||'Sana yo‘q')+
+    ' · '+(r.lesson||'—')+'-dars';
+
+   item.append(name,details);
+   history.appendChild(item);
+  });
+
+  document.getElementById('ecxPCEmpty').style.display=
+   list.length?'none':'block';
+
+  document.getElementById('ecxPCModal').classList.add('open');
+ }
+
+ window.ecxClosePC=function(){
+  document.getElementById('ecxPCModal').classList.remove('open');
+ };
+
+ /* Open room */
+ window.ecxOpenRoom=function(){
+  selectMenu('ecxRoomNav');
+  renderRoom();
+  showExtra('ecxRoom');
+ };
+
+ /* Open problem center */
+ window.ecxOpenIssues=function(){
+  selectMenu('ecxIssueNav');
+  renderIssues();
+  showExtra('ecxIssues');
+ };
+
+ /* Select PC from modal and report an issue */
+ document.getElementById('ecxPCReport').addEventListener('click',()=>{
+  const pc=currentPC;
+  window.ecxClosePC();
+  window.ecxOpenIssues();
+  document.getElementById('ecxIssuePC').value=String(pc);
+  document.getElementById('ecxIssueDescription').focus();
+ });
+
+ /* Full PC history */
+ document.getElementById('ecxPCFullHistory').addEventListener('click',()=>{
+  const pc=currentPC;
+  window.ecxClosePC();
+  selectMenu('ecxRoomNav');
+  openHistory(pc);
+  document.querySelectorAll('.feature-screen,.ecx-screen,.edu-profile-screen')
+   .forEach(el=>el.classList.remove('active'));
+  document.getElementById('history').classList.add('active');
+  window.scrollTo(0,0);
+ });
+
+ /* Fill PC dropdown */
+ const pcSelect=document.getElementById('ecxIssuePC');
+ for(let i=1;i<=18;i++){
+  const option=document.createElement('option');
+  option.value=String(i);
+  option.textContent='Kompyuter №'+i+(i===5?' — nosoz':'');
+  pcSelect.appendChild(option);
+ }
+
+ /* Submit a problem report */
+ document.getElementById('ecxIssueForm').addEventListener('submit',e=>{
+  e.preventDefault();
+
+  const account=getAccount();
+  if(!account){
+   alert('Avval akkauntingizga kiring.');
+   return;
+  }
+
+  const pc=Number(document.getElementById('ecxIssuePC').value);
+  const category=document.getElementById('ecxIssueCategory').value;
+  const description=document.getElementById('ecxIssueDescription').value.trim();
+
+  if(!pc||!category||description.length<5){
+   alert('Barcha maydonlarni to‘g‘ri to‘ldiring.');
+   return;
+  }
+
+  const issues=getIssues();
+
+  issues.unshift({
+   id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+'-'+Math.random()),
+   pc,
+   category,
+   description,
+   reporter:account.name,
+   reporterClass:account.studentClass,
+   reporterLogin:account.login,
+   createdAt:new Date().toISOString(),
+   status:'Yangi'
+  });
+
+  saveIssues(issues);
+  e.target.reset();
+  renderIssues();
+
+  alert('Murojaatingiz saqlandi!');
+ });
+
+ /* Render issue cards safely */
+ function renderIssues(){
+  const list=document.getElementById('ecxIssueList');
+  const empty=document.getElementById('ecxIssueEmpty');
+  const issues=getIssues();
+
+  list.innerHTML='';
+  document.getElementById('ecxIssueCount').textContent=issues.length;
+  empty.style.display=issues.length?'none':'block';
+
+  issues.forEach(issue=>{
+   const card=document.createElement('article');
+   card.className='ecx-issue-card';
+
+   const head=document.createElement('div');
+   head.className='ecx-issue-head';
+
+   const title=document.createElement('strong');
+   title.textContent='PC-'+String(issue.pc).padStart(2,'0')+
+    ' · '+escapeText(issue.category);
+
+   const badge=document.createElement('span');
+   badge.className='ecx-issue-badge';
+   badge.textContent=issue.status||'Yangi';
+
+   head.append(title,badge);
+
+   const description=document.createElement('p');
+   description.textContent=issue.description;
+
+   const meta=document.createElement('div');
+   meta.className='ecx-issue-meta';
+
+   const reporter=document.createElement('span');
+   reporter.textContent='👤 '+(issue.reporter||'O‘quvchi');
+
+   const studentClass=document.createElement('span');
+   studentClass.textContent='🎓 '+(issue.reporterClass||'Sinf yo‘q');
+
+   const date=document.createElement('span');
+   date.textContent=issue.createdAt?
+    new Date(issue.createdAt).toLocaleString('uz-UZ'):'';
+
+   meta.append(reporter,studentClass,date);
+   card.append(head,description,meta);
+   list.appendChild(card);
+  });
+ }
+
+ /* Keep original navigation working and add new pages */
+ const previousNavigate=window.eduNavigate;
+
+ window.eduNavigate=function(page){
+  if(page==='room'){
+   window.ecxOpenRoom();
+   return;
+  }
+  if(page==='issues'){
+   window.ecxOpenIssues();
+   return;
+  }
+
+  document.querySelectorAll('.ecx-screen')
+   .forEach(el=>el.classList.remove('active'));
+
+  selectMenu(null);
+
+  if(typeof previousNavigate==='function'){
+   previousNavigate(page);
+  }
+
+  if(page==='entry'){
+   document.querySelector('.edu-side-button:nth-child(1)')
+    ?.classList.add('selected');
+  }else if(page==='computers'){
+   document.querySelector('.edu-side-button:nth-child(2)')
+    ?.classList.add('selected');
+  }else if(page==='activity'){
+   document.querySelector('.edu-side-button:nth-child(3)')
+    ?.classList.add('selected');
+  }else if(page==='profile'){
+   document.querySelector('.edu-side-button:nth-child(4)')
+    ?.classList.add('selected');
+  }
+ };
+
+ /* Close modal on outside click */
+ document.getElementById('ecxPCModal').addEventListener('click',e=>{
+  if(e.target===e.currentTarget)window.ecxClosePC();
+ });
+
+ /* Initial render */
+ renderRoom();
+ renderIssues();
+
+})();
+</script>
+<!-- END EDUCLASS 3.0 -->
+
+
+
+
+
+</body>
+</html>
